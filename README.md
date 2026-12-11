@@ -61,26 +61,38 @@ auf `-ID` enden. Sie haben die Form `Dateiname#GlobalId` bzw. `Dateiname#Nummer`
 in der IFC-Datei) und bleiben so auch eindeutig, wenn mehrere Exporte zusammengeführt werden,
 z. B. um Varianten zu vergleichen.
 
-```mermaid
-erDiagram
-    Elemente ||--o{ Bauteil_Material : "Element-ID"
-    Materialien |o--o{ Bauteil_Material : "Material-ID"
-    Layers |o--o{ Bauteil_Material : "Layer-ID"
-    Profiles |o--o{ Bauteil_Material : "Profile-ID"
-    LayerSets ||--|{ Layers : "LayerSet-ID"
-    ProfileSets ||--|{ Profiles : "ProfileSet-ID"
-    Geschosse |o--o{ Elemente : "Geschoss-ID"
-    Typen |o--o{ Elemente : "Typ-ID"
-    Elemente |o--o{ Gruppe_Element : "Element-ID"
-    Gruppen ||--o{ Gruppe_Element : "Gruppe-ID"
 ```
+Geschosse <-Geschoss-ID-+
+                        +- Elemente <-Element-ID- Gruppe_Element -Gruppe-ID-> Gruppen
+Typen <-----Typ-ID------+     ^
+                              | Element-ID
+                      Bauteil_Material -Layer-ID---> Layers   -LayerSet-ID---> LayerSets
+                              +---------Profile-ID-> Profiles -ProfileSet-ID-> ProfileSets
+                              +--------Material-ID-> Materialien
+```
+
+Ein Pfeil zeigt von der Tabelle, die den Schlüssel als Verweis enthält (viele Zeilen), zur
+Tabelle, in der er eindeutig ist (eine Zeile):
+
+| Von (viele) | Nach (eins) | Schlüssel |
+|---|---|---|
+| Bauteil_Material | Elemente | `Element-ID` |
+| Bauteil_Material | Materialien | `Material-ID` |
+| Bauteil_Material | Layers | `Layer-ID` |
+| Bauteil_Material | Profiles | `Profile-ID` |
+| Layers | LayerSets | `LayerSet-ID` |
+| Profiles | ProfileSets | `ProfileSet-ID` |
+| Elemente | Geschosse | `Geschoss-ID` |
+| Elemente | Typen | `Typ-ID` |
+| Gruppe_Element | Elemente | `Element-ID` |
+| Gruppe_Element | Gruppen | `Gruppe-ID` |
 
 `Bauteil_Material` ist die zentrale Tabelle: Über sie sind Bauteile mit Schichten, Profilen und
 Materialien verbunden.
 
 ### Hinweise für Power BI
 
-- Beziehungen nach dem Diagramm oben anlegen (viele → eins, einfache Filterrichtung).
+- Beziehungen nach der Tabelle oben anlegen (viele → eins, einfache Filterrichtung).
 - `Layers.Material-ID` und `Profiles.Material-ID` **nicht** mit `Materialien` verknüpfen bzw. die
   Beziehung inaktiv lassen. Sonst gibt es zwei Wege von `Bauteil_Material` zu den Materialien.
 - Bei `Gruppe_Element → Elemente` die Kreuzfilterrichtung auf **Beide** stellen, damit ein Filter
