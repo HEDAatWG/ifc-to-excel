@@ -1,0 +1,9 @@
+# Modelle und Exporte nicht hochladen (enthalten Projektdaten und Autorenangaben)
+*.ifc
+*.xlsx
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
