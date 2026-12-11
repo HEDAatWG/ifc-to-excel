@@ -1,2 +1,115 @@
 # ifc-to-excel
-IfcOpenshell script to fill IFC-Files in Speadsheets
+
+Python-Skript, das eine IFC4-Datei im Format **Design Transfer View (DTV)** in eine Excel-Datei
+mit verknüpfbaren Tabellen umwandelt. Die Datei dient als Datengrundlage für eine Ökobilanz,
+z. B. direkt in Excel oder in Power BI.
+
+## Grundsatz
+
+Das Skript übernimmt nur Werte, die im IFC stehen. Nichts wird berechnet, umgerechnet, gerundet
+oder ergänzt. Angewendet werden nur Regeln des IFC-Standards:
+
+- Ein Bauteil erbt Psets, Material und Klassifikation seines Typs. Hat das Bauteil selbst einen
+  Wert bzw. eine Materialzuordnung, gilt diese.
+- Ein Teilbauteil ohne eigenen Container liegt im Container seines übergeordneten Bauteils.
+- Ein Wert ohne eigene Einheit hat die Projekteinheit seines Datentyps.
+
+## Voraussetzungen
+
+```
+pip install ifcopenshell pandas openpyxl
+```
+
+Getestet mit Python 3.14 und IfcOpenShell 0.8.5.
+
+## Verwendung
+
+```
+python ifc_to_excel.py                      # Dateiauswahl-Dialog
+python ifc_to_excel.py modell.ifc           # Ausgabe: modell_export.xlsx neben der IFC-Datei
+python ifc_to_excel.py modell.ifc out.xlsx  # eigener Ausgabepfad
+```
+
+Eine IFC-Datei kann auch per Drag-and-drop auf das Skript gezogen werden.
+Dateien, die nicht als Design Transfer View exportiert wurden (z. B. Reference View), werden mit
+einer Meldung abgelehnt.
+
+## Blätter der Excel-Datei
+
+| Blatt | Inhalt |
+|---|---|
+| Dateikopf | alle Felder aus dem HEADER der IFC-Datei (MVD, Programm, Datum, Autor ...) |
+| Projektinformationen | Projekt, Grundstück und Gebäude: Attribute, Adresse, Psets (eine Angabe pro Zeile) |
+| Geschosse | ein Geschoss pro Zeile mit Höhe und Psets |
+| Elemente | ein Bauteil pro Zeile: Attribute, Typ, Container, Klassifikation, Material, Mengen (Qto), Psets |
+| Typen | ein Bauteiltyp pro Zeile (z. B. Revit-Familientyp), nur mit den Werten am Typ |
+| Gruppen | eine Gruppe pro Zeile (z. B. Revit-Modellgruppe) |
+| Gruppe_Element | welches Bauteil in welcher Gruppe ist |
+| Bauteil_Material | ein Bauteil × Schicht bzw. Profil pro Zeile |
+| Materialien | ein Material pro Zeile mit allen Materialeigenschaften (z. B. KBOB-Werte) |
+| LayerSets, Layers | Schichtaufbauten und ihre Schichten mit Dicke |
+| ProfileSets, Profiles | Profilsets und ihre Profile mit Querschnittsmassen |
+| Einheiten | Einheiten des Projekts |
+
+Einheiten stehen in eckigen Klammern im Spaltennamen, z. B. `LayerThickness [m]` oder
+`Qto_WallBaseQuantities.NetVolume [m3]`.
+
+## Verknüpfung der Tabellen
+
+Jedes Blatt hat vorne die Spalte `Datei` (Name der IFC-Datei). Schlüssel sind die Spalten, die
+auf `-ID` enden. Sie haben die Form `Dateiname#GlobalId` bzw. `Dateiname#Nummer` (Nummer = `#123`
+in der IFC-Datei) und bleiben so auch eindeutig, wenn mehrere Exporte zusammengeführt werden,
+z. B. um Varianten zu vergleichen.
+
+```mermaid
+erDiagram
+    Elemente ||--o{ Bauteil_Material : "Element-ID"
+    Materialien |o--o{ Bauteil_Material : "Material-ID"
+    Layers |o--o{ Bauteil_Material : "Layer-ID"
+    Profiles |o--o{ Bauteil_Material : "Profile-ID"
+    LayerSets ||--|{ Layers : "LayerSet-ID"
+    ProfileSets ||--|{ Profiles : "ProfileSet-ID"
+    Geschosse |o--o{ Elemente : "Geschoss-ID"
+    Typen |o--o{ Elemente : "Typ-ID"
+    Elemente |o--o{ Gruppe_Element : "Element-ID"
+    Gruppen ||--o{ Gruppe_Element : "Gruppe-ID"
+```
+
+`Bauteil_Material` ist die zentrale Tabelle: Über sie sind Bauteile mit Schichten, Profilen und
+Materialien verbunden.
+
+### Hinweise für Power BI
+
+- Beziehungen nach dem Diagramm oben anlegen (viele → eins, einfache Filterrichtung).
+- `Layers.Material-ID` und `Profiles.Material-ID` **nicht** mit `Materialien` verknüpfen bzw. die
+  Beziehung inaktiv lassen. Sonst gibt es zwei Wege von `Bauteil_Material` zu den Materialien.
+- Bei `Gruppe_Element → Elemente` die Kreuzfilterrichtung auf **Beide** stellen, damit ein Filter
+  auf eine Gruppe bis zu den Bauteilen wirkt.
+- Beim Zusammenführen mehrerer Exporte über „Daten abrufen → Ordner“ übernimmt Power BI die
+  Spalten der ersten Datei als Vorlage. Prüfen, ob Pset-Spalten fehlen, die nur in anderen
+  Dateien vorkommen.
+- `Dateikopf`, `Projektinformationen` und `Einheiten` sind Listen mit einer Angabe pro Zeile und
+  werden nur über die Spalte `Datei` gefiltert.
+
+## Nicht exportiert
+
+- Öffnungen und Aussparungen (`IfcFeatureElementSubtraction`), da sie kein Material haben
+- Geometrie, Lage, Darstellung (Farben, Layer) und Wandanschlüsse
+- Attribute und Eigenschaften ohne Wert
+
+## Besonderheiten von Revit-Exporten
+
+Beobachtet in den Testdateien:
+
+- KBOB-Werte wie `wg_KBOB_Oeko_THGE (kg CO2-eq / kg Baustoff)` sind im IFC als Masse
+  (`IfcMassMeasure`) typisiert und erhalten deshalb die Einheit `[kg]`. Die eigentliche Einheit
+  steht nur im Namen der Eigenschaft.
+- Revit exportiert alle Ebenen als Geschoss, auch Hilfsebenen (z. B. „Grundwasserspiegel“).
+- Stützen erhalten oft je einen eigenen Typ, sodass die Typen dort nichts zusammenfassen.
+- Bauteile können aus Teilbauteilen bestehen (z. B. Trägersysteme). Die Spalten
+  `Teil von Element-ID` und `Anzahl Teile` zeigen das, damit nichts doppelt gezählt wird.
+
+## Datenschutz
+
+IFC- und Excel-Dateien sind per `.gitignore` vom Repository ausgeschlossen, da sie Projektdaten
+sowie Namen und E-Mail-Adressen von Autoren enthalten können.
