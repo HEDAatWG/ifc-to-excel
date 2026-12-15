@@ -18,9 +18,10 @@ oder ergänzt. Angewendet werden nur Regeln des IFC-Standards:
 
 ```
 pip install ifcopenshell pandas openpyxl
+pip install pywin32    # nur für ifc_to_oekobilanz.py
 ```
 
-Getestet mit Python 3.14 und IfcOpenShell 0.8.5.
+Getestet mit Python 3.14, IfcOpenShell 0.8.5 und Excel für Microsoft 365 (Windows).
 
 ## Verwendung
 
@@ -33,6 +34,31 @@ python ifc_to_excel.py modell.ifc out.xlsx  # eigener Ausgabepfad
 Eine IFC-Datei kann auch per Drag-and-drop auf das Skript gezogen werden.
 Dateien, die nicht als Design Transfer View exportiert wurden (z. B. Reference View), werden mit
 einer Meldung abgelehnt.
+
+## Direkt in eine bestehende Mappe (z. B. Ökobilanz)
+
+`ifc_to_oekobilanz.py` liest die IFC-Datei genauso und schreibt die Blätter direkt in eine
+bestehende Excel-Mappe. Das Schreiben übernimmt Excel selbst (über `pywin32`), deshalb bleiben
+Formeln, Dropdowns und Formate der Mappe erhalten. Nötig sind Excel für Windows und
+`pip install pywin32`.
+
+```
+python ifc_to_oekobilanz.py                         # zwei Dateiauswahl-Dialoge
+python ifc_to_oekobilanz.py modell.ifc mappe.xlsx
+```
+
+Pro Blatt gilt (Blatt `Elemente` gehört zur Tabelle `T_Elemente`):
+
+- **Die Tabelle gibt es schon:** Ihre Daten werden ersetzt. Name und Lage der Tabelle bleiben,
+  damit die Formeln der Mappe weiter auf sie zeigen. Die Spalten werden über ihren Namen
+  zugeordnet. Neue Spalten kommen hinten dazu. Spalten, die im IFC fehlen, bleiben leer stehen,
+  damit Formeln darauf gültig bleiben. Das Skript listet sie auf.
+- **Die Tabelle fehlt:** Das Blatt wird am Ende der Mappe angefügt.
+
+Enthält die Mappe schon Formeln mit `#REF!`, bricht das Skript ab, ohne etwas zu ändern. Solche
+Bezüge gehen verloren, wenn z. B. die Rohblätter gelöscht werden, und ein erneuter Import stellt
+sie nicht wieder her. Nach dem Lauf ist die Mappe in Excel offen und noch nicht gespeichert:
+prüfen, dann speichern. Excel während des Laufs nicht bedienen.
 
 ## Blätter der Excel-Datei
 

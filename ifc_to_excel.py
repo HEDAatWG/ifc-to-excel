@@ -578,45 +578,33 @@ def write_excel(sheets, out_path):
 # Ablauf
 # =============================================================================
 
-def pick_ifc():
-    """IFC-Datei per Dialog wählen."""
+def pick_file(title, file_type):
+    """Datei per Dialog wählen, z.B. file_type=("IFC-Dateien", "*.ifc").
+    Gibt "" zurück, wenn der Dialog abgebrochen wird."""
     import tkinter as tk
     from tkinter import filedialog
 
     root = tk.Tk()
     root.withdraw()
     root.attributes("-topmost", True)
-    path = filedialog.askopenfilename(
-        title="IFC-Datei wählen", filetypes=[("IFC-Dateien", "*.ifc"), ("Alle Dateien", "*.*")]
-    )
+    path = filedialog.askopenfilename(title=title, filetypes=[file_type, ("Alle Dateien", "*.*")])
     root.destroy()
     return path
 
 
-def main():
-    # 1. IFC-Datei bestimmen: Aufruf-Argument oder Dialog
-    args = sys.argv[1:]
-    ifc_path = args[0] if args else pick_ifc()
-    if not ifc_path:
-        print("Abgebrochen: keine IFC-Datei gewählt.")
-        return 1
-    ifc_path = Path(ifc_path)
-    if len(args) > 1:
-        out_path = Path(args[1])
-    else:  # neben der IFC-Datei: modell.ifc -> modell_export.xlsx
-        out_path = ifc_path.with_name(ifc_path.stem + "_export.xlsx")
-
+def read_ifc(ifc_path):
+    """IFC-Datei lesen und alle Blätter zurückgeben: {Blattname: Liste von Zeilen}.
+    Bricht mit ValueError ab, wenn die Datei kein Design-Transfer-View-Export ist."""
     print(f"Lese {ifc_path.name} ...")
     model = ifcopenshell.open(str(ifc_path))
 
-    # 2. Nur Design-Transfer-View-Exporte verarbeiten
+    # Nur Design-Transfer-View-Exporte verarbeiten
     view = view_definition(model)
     if "DesignTransferView" not in view:
-        print("Abgebrochen: Die Datei ist kein Design-Transfer-View-Export (DTV).")
-        print(f"Im Dateikopf steht: {view}")
-        return 1
+        raise ValueError("Die Datei ist kein Design-Transfer-View-Export (DTV).\n"
+                         f"Im Dateikopf steht: {view}")
 
-    # 3. Daten lesen. Zuerst die Bauteile, damit used_by für 'Anzahl Bauteile' gefüllt ist.
+    # Zuerst die Bauteile lesen, damit used_by für 'Anzahl Bauteile' gefüllt ist
     used_by = defaultdict(set)
     elements, element_materials = read_elements(model, used_by)
     layer_sets, layers = read_layers(model, used_by)
@@ -639,8 +627,30 @@ def main():
         "Einheiten": read_units(model),
     }
     add_file_keys(sheets, ifc_path.stem)
+    return sheets
 
-    # 4. Excel schreiben
+
+def main():
+    # 1. IFC-Datei bestimmen: Aufruf-Argument oder Dialog
+    args = sys.argv[1:]
+    ifc_path = args[0] if args else pick_file("IFC-Datei wählen", ("IFC-Dateien", "*.ifc"))
+    if not ifc_path:
+        print("Abgebrochen: keine IFC-Datei gewählt.")
+        return 1
+    ifc_path = Path(ifc_path)
+    if len(args) > 1:
+        out_path = Path(args[1])
+    else:  # neben der IFC-Datei: modell.ifc -> modell_export.xlsx
+        out_path = ifc_path.with_name(ifc_path.stem + "_export.xlsx")
+
+    # 2. Daten lesen (nur Design Transfer View)
+    try:
+        sheets = read_ifc(ifc_path)
+    except ValueError as exc:
+        print(f"Abgebrochen: {exc}")
+        return 1
+
+    # 3. Excel schreiben
     try:
         write_excel(sheets, out_path)
     except PermissionError:
