@@ -18,6 +18,8 @@ Blätter
   ProfileSets, Profiles  Profilsets und ihre Profile mit Querschnittsmassen
   Einheiten              Einheiten des Projekts
 Einheiten stehen in eckigen Klammern im Spaltennamen, z.B. "LayerThickness [m]".
+Spaltennamen, die sich nur in Gross-/Kleinschreibung unterscheiden (z.B. "Is External" und
+"IS External"), bekommen den Zusatz " (2)", da Excel und Power BI sie sonst nicht trennen.
 
 Nicht exportiert werden
   - Öffnungen und Aussparungen (IfcFeatureElementSubtraction), da sie kein Material haben
@@ -546,6 +548,19 @@ def format_sheet(sheet):
         sheet.column_dimensions[letter].width = min(max(width + 2, 8), 50)  # 8 bis 50 Zeichen
 
 
+def unique_columns(columns):
+    """Spaltennamen eindeutig machen, ohne Gross-/Kleinschreibung zu unterscheiden.
+    Excel-Tabellen und Power BI halten z.B. 'Is External' und 'IS External' für gleich;
+    der zweite Name bekommt deshalb den Zusatz ' (2)'."""
+    seen = {}
+    result = []
+    for column in columns:
+        count = seen.get(column.lower(), 0) + 1
+        seen[column.lower()] = count
+        result.append(column if count == 1 else f"{column} ({count})")
+    return result
+
+
 def write_excel(sheets, out_path):
     """Jedes Blatt als Tabelle in die Excel-Datei schreiben."""
     with pd.ExcelWriter(out_path, engine="openpyxl") as writer:
@@ -554,6 +569,7 @@ def write_excel(sheets, out_path):
                 table = pd.DataFrame(rows)
             else:
                 table = pd.DataFrame({"Hinweis": ["Keine Einträge in dieser IFC-Datei"]})
+            table.columns = unique_columns(table.columns)
             table.to_excel(writer, sheet_name=sheet_name, index=False)
             format_sheet(writer.sheets[sheet_name])
 
