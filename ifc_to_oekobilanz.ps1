@@ -1,7 +1,7 @@
 ﻿# Startet ifc_to_oekobilanz.py: IFC-Datei wählen -> Ökobilanz-Mappe füllen.
 #
 # Ausführen: Rechtsklick auf diese Datei -> "Mit PowerShell ausführen".
-# ifc_to_oekobilanz.py und ifc_to_excel.py liegen im selben Ordner oder im Unterordner Scripts.
+# ifc_to_oekobilanz.py und ifc_lesen.py liegen im selben Ordner oder im Unterordner Scripts.
 # Optional mit Argumenten: .\ifc_to_oekobilanz.ps1 modell.ifc Oekobilanz_template.xlsx
 
 # Das Python-Skript liegt im selben Ordner oder im Unterordner Scripts
@@ -26,10 +26,10 @@ if (-not $python -or $LASTEXITCODE -ne 0) {
 }
 
 # 2. Prüfen, ob die Python-Pakete installiert sind
-& $python.Source -c "import ifcopenshell, pandas, openpyxl, win32com" 2>$null
+& $python.Source -c "import ifcopenshell, win32com" 2>$null
 if ($LASTEXITCODE -ne 0) {
     Stop-WithMessage ("Es fehlen Python-Pakete. Installieren mit:`n" +
-                      "  pip install ifcopenshell pandas openpyxl pywin32")
+                      "  pip install ifcopenshell pywin32")
 }
 
 # 3. Skript starten (Argumente werden weitergegeben)

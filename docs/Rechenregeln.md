@@ -134,3 +134,17 @@ sonst Modell. Ohne Eingabe ist das genau Bauteilvolumen × Dicke ÷ Summe der Di
 
 **Flächen-Material**: Masse = Schichtfläche × Flächengewicht; die Dicke hat keinen Einfluss.
 Faktoren je m²: Wirkung = Schichtfläche × Faktor.
+
+## 7 Summen aus der Masterliste
+
+Die Masterliste ist die Grundlage aller Ergebnisse. Die anderen Tabellen summieren ihre Zeilen
+(Hauptzeilen = Schicht, Profil oder Material, also ohne die Zeilen Bewehrung und Holzständer):
+
+| Tabelle | Spalten | Summe über |
+|---|---|---|
+| Bauteile | Masse, THG, UBP, PEnr, C biogen, THG pro Jahr | alle Zeilen des Bauteils |
+| Bauteile | Summe Volumenanteile, Bewehrbare Zeilen | Hauptzeilen des Bauteils |
+| Bauteilkatalog | Anzahl Bauteile, Volumen Material | Hauptzeilen mit diesem Katalog-Schlüssel |
+| Materialliste | Zeilen in Masterliste, Volumen in Masterliste | alle Zeilen mit diesem Material |
+
+Jede dieser Summen lässt sich in Excel mit SUMMEWENNS über die Masterliste nachprüfen.

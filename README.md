@@ -1,12 +1,30 @@
 # ifc-to-excel
 
-Python-Skript, das eine IFC4-Datei im Format **Design Transfer View (DTV)** in eine Excel-Datei
-mit verknüpfbaren Tabellen umwandelt. Die Datei dient als Datengrundlage für eine Ökobilanz,
-z. B. direkt in Excel oder in Power BI.
+Skripte, die eine IFC4-Datei im Format **Design Transfer View (DTV)** in Excel-Tabellen mit
+verknüpfbaren Schlüsseln umwandeln und daraus in einer Excel-Mappe eine Ökobilanz rechnen. Die
+Tabellen dienen auch als Datengrundlage für Power BI.
 
-## Grundsatz
+## Aufbau
 
-Das Skript übernimmt nur Werte, die im IFC stehen. Nichts wird berechnet, umgerechnet, gerundet
+| Datei | Aufgabe |
+|---|---|
+| `ifc_lesen.py` | liest die IFC-Datei und gibt ihren Inhalt als Tabellen zurück (von beiden Startskripten genutzt) |
+| `ifc_to_excel.py` | Startskript: Tabellen in eine neue Excel-Datei |
+| `ifc_to_oekobilanz.py` | Startskript: Tabellen in die Ökobilanz-Mappe, geschrieben von Excel selbst |
+| `ifc_to_oekobilanz.ps1` | startet `ifc_to_oekobilanz.py` per Rechtsklick und prüft vorher Python und Pakete |
+| `office_scripts/Aktualisieren.ts` | Office Script in der Ökobilanz-Mappe: rechnet Materialliste, Bauteilkatalog, Bauteile und Masterliste |
+| `docs/Rechenregeln.md` | Rechenregeln der Ökobilanz-Mappe |
+
+Ablauf für ein Projekt bzw. einen neuen Modellstand:
+
+1. `ifc_to_oekobilanz.ps1` ausführen und die IFC-Datei wählen. Aus der Vorlage entsteht neben der
+   IFC-Datei die Mappe `modell_Oekobilanz.xlsx` mit den Rohdaten des Modells.
+2. In Excel „Automatisieren › Aktualisieren“ ausführen. Das Office Script rechnet die vier Tabellen.
+3. Eingaben machen (gelbe Spalten), erneut „Aktualisieren“, Ergebnisse prüfen, speichern.
+
+## Grundsatz beim Lesen des IFC
+
+`ifc_lesen.py` übernimmt nur Werte, die im IFC stehen. Nichts wird berechnet, umgerechnet, gerundet
 oder ergänzt. Angewendet werden nur Regeln des IFC-Standards:
 
 - Ein Bauteil erbt Psets, Material und Klassifikation seines Typs. Hat das Bauteil selbst einen
@@ -17,13 +35,14 @@ oder ergänzt. Angewendet werden nur Regeln des IFC-Standards:
 ## Voraussetzungen
 
 ```
-pip install ifcopenshell pandas openpyxl
-pip install pywin32    # nur für ifc_to_oekobilanz.py
+pip install ifcopenshell        # IFC lesen (ifc_lesen.py)
+pip install pandas openpyxl     # zusätzlich für ifc_to_excel.py
+pip install pywin32             # zusätzlich für ifc_to_oekobilanz.py
 ```
 
 Getestet mit Python 3.14, IfcOpenShell 0.8.5 und Excel für Microsoft 365 (Windows).
 
-## Verwendung
+## Neue Excel-Datei: `ifc_to_excel.py`
 
 ```
 python ifc_to_excel.py                      # Dateiauswahl-Dialog
@@ -37,10 +56,10 @@ einer Meldung abgelehnt.
 
 ## Direkt in eine bestehende Mappe (z. B. Ökobilanz)
 
-`ifc_to_oekobilanz.py` liest die IFC-Datei genauso und schreibt die Blätter direkt in eine
-bestehende Excel-Mappe. Das Schreiben übernimmt Excel selbst (über `pywin32`), deshalb bleiben
-Formeln, Dropdowns und Formate der Mappe erhalten. Nötig sind Excel für Windows und
-`pip install pywin32`.
+`ifc_to_oekobilanz.py` liest die IFC-Datei genauso (mit `ifc_lesen.py`) und schreibt die
+Tabellen direkt in eine bestehende Excel-Mappe. Das Schreiben übernimmt Excel selbst (über
+`pywin32`), deshalb bleiben Formeln, Dropdowns und Formate der Mappe erhalten. Nötig ist Excel für
+Windows.
 
 ```
 python ifc_to_oekobilanz.py                       # IFC wählen, Vorlage automatisch
@@ -74,6 +93,13 @@ Modellwerte gelten, wo vorhanden; Eingaben übersteuern sie, fehlende werden aus
 ergänzt. Regeln: [docs/Rechenregeln.md](docs/Rechenregeln.md). Einrichten: in Excel
 „Automatisieren › Neues Skript“, Inhalt der Datei einfügen, speichern; danach nach jeder Änderung
 ausführen. Farben: Eingaben `#FFFFCC`, Zwischenergebnisse `#F2F2F2`, Ergebnisse `#CCFFCC`.
+
+Das Script arbeitet in drei Schritten: Lesen, Rechnen (ohne Excel), Schreiben. Grundlage ist die
+Masterliste; die Summen in `T_Bauteile`, `T_Bauteilkatalog` und `T_Materialliste` werden aus ihr
+gebildet. Jede Abfrage an Excel (z. B. `getValues`) ist ein Rundgang zwischen Script und Mappe.
+Das Script braucht deshalb nur rund 140 Abfragen, unabhängig von der Grösse des Modells. Eine
+frühere Fassung fragte beim Lesen die Zeilenzahl für jede Zeile neu ab: beim Hybrid-Modell
+3'792 Abfragen statt 144. Die Rechnung selbst dauert unter 0.2 Sekunden.
 
 Die Vorlage ist bewusst eine normale `.xlsx`: Eine Excel-Vorlage (`.xltx`) dieser Grösse
 rechnet Excel beim Laden komplett neu (gemessen: 5 bis 9 Minuten statt 10 Sekunden).
