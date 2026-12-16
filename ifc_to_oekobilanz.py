@@ -25,9 +25,12 @@ Vorlage
 Danach ist die Mappe in Excel offen und noch nicht gespeichert: prüfen, dann selbst speichern.
 
 Aufruf
-  python ifc_to_oekobilanz.py                                 -> zwei Dateiauswahl-Dialoge
-  python ifc_to_oekobilanz.py modell.ifc Oekobilanz_Vorlage.xlsx -> neue Mappe aus der Vorlage
-  python ifc_to_oekobilanz.py modell.ifc mappe.xlsx           -> bestehende Mappe aktualisieren
+  python ifc_to_oekobilanz.py                    -> IFC-Datei wählen, Vorlage automatisch
+  python ifc_to_oekobilanz.py modell.ifc         -> Vorlage automatisch
+  python ifc_to_oekobilanz.py modell.ifc mappe.xlsx -> andere Vorlage oder bestehende Mappe
+  Die Vorlage Oekobilanz_template.xlsx wird im Ordner des Skripts gesucht, sonst im Ordner
+  darüber (z.B. Skript im Unterordner Scripts, Vorlage im Ordner darüber).
+  Fehlt sie, erscheint ein Dialog.
   Während das Skript läuft, Excel nicht bedienen.
 
 Voraussetzung: Excel für Windows; pip install pywin32 (dazu die Pakete von ifc_to_excel.py)
@@ -57,6 +60,16 @@ XL_SRC_RANGE = 1               # Tabelle aus einem Zellbereich erstellen
 XL_YES = 1                     # erste Zeile ist die Kopfzeile
 
 ROWS_PER_WRITE = 500           # so viele Zeilen auf einmal an Excel schicken
+TEMPLATE_NAME = "Oekobilanz_template.xlsx"  # Standardvorlage
+
+
+def find_template():
+    """Standardvorlage im Ordner des Skripts oder im Ordner darüber; None, wenn nicht gefunden."""
+    folder = Path(__file__).resolve().parent
+    for candidate in (folder / TEMPLATE_NAME, folder.parent / TEMPLATE_NAME):
+        if candidate.exists():
+            return candidate
+    return None
 
 
 # =============================================================================
@@ -204,8 +217,11 @@ def main():
     if not ifc_path:
         print("Abgebrochen: keine IFC-Datei gewählt.")
         return 1
-    book_path = args[1] if len(args) > 1 else pick_file(
-        "Vorlage oder Excel-Mappe wählen (z.B. Ökobilanz)", ("Excel-Mappen", "*.xlsx *.xlsm"))
+    if len(args) > 1:
+        book_path = args[1]
+    else:  # Standardvorlage, sonst Dialog
+        book_path = find_template() or pick_file(
+            "Vorlage oder Excel-Mappe wählen (z.B. Ökobilanz)", ("Excel-Mappen", "*.xlsx *.xlsm"))
     if not book_path:
         print("Abgebrochen: keine Excel-Mappe gewählt.")
         return 1

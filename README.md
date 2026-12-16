@@ -43,16 +43,37 @@ Formeln, Dropdowns und Formate der Mappe erhalten. Nötig sind Excel für Window
 `pip install pywin32`.
 
 ```
-python ifc_to_oekobilanz.py                                    # zwei Dateiauswahl-Dialoge
-python ifc_to_oekobilanz.py modell.ifc Oekobilanz_Vorlage.xlsx # neue Mappe aus der Vorlage
-python ifc_to_oekobilanz.py modell.ifc mappe.xlsx              # bestehende Mappe aktualisieren
+python ifc_to_oekobilanz.py                       # IFC wählen, Vorlage automatisch
+python ifc_to_oekobilanz.py modell.ifc            # Vorlage automatisch
+python ifc_to_oekobilanz.py modell.ifc mappe.xlsx # andere Vorlage oder bestehende Mappe
 ```
+
+Die Standardvorlage `Oekobilanz_template.xlsx` sucht das Skript in seinem eigenen Ordner, sonst im
+Ordner darüber (Skripte z. B. im Unterordner `Scripts`, Vorlage daneben). Das Startskript
+`ifc_to_oekobilanz.ps1` findet die Python-Skripte ebenso im eigenen Ordner oder in `Scripts`.
 
 Steht im Dateinamen der Mappe „Vorlage“ oder „template“, wird sie nie selbst gefüllt. Das Skript legt zuerst
 eine Kopie neben der IFC-Datei an (`modell.ifc` → `modell_Oekobilanz.xlsx`) und füllt diese.
 Eine Vorlage enthält die 14 Rohtabellen ohne Daten, nur mit den Grundspalten (Schlüssel und
 IFC-Attribute) und den Spalten, die ihre Formeln namentlich verwenden. Werden die Rohblätter
 dagegen gelöscht, verlieren die Formeln ihre Bezüge (`#REF!`).
+
+### Office Script „Aktualisieren“
+
+[`office_scripts/Aktualisieren.ts`](office_scripts/Aktualisieren.ts) rechnet in der Ökobilanz-Mappe
+aus Rohdaten, Annahmen und Eingaben vier Tabellen (Werte, keine Formeln):
+
+| Tabelle | Inhalt |
+|---|---|
+| `T_Materialliste` | ein Material pro Zeile: Modellwerte, KBOB-Ergänzung, Eingaben (KBOB-Kategorie/-Material per Dropdown oder Werte), verwendete Kennwerte mit Quelle |
+| `T_Bauteilkatalog` | ein Bauteiltyp × Schicht bzw. Profil pro Zeile; Material (aus der Materialliste) und Lebensdauer übersteuerbar |
+| `T_Bauteile` | ein Bauteil pro Zeile: Volumen, Fläche, Quellen, Abweichungen, Summen, Prüfhinweis |
+| `T_Masterliste` | ein Bauteil × Schicht bzw. Profil pro Zeile, dazu Bewehrung und Holzständer: Menge, Kennwerte, Wirkung, Lebensdauer |
+
+Modellwerte gelten, wo vorhanden; Eingaben übersteuern sie, fehlende werden aus der KBOB-Liste
+ergänzt. Regeln: [docs/Rechenregeln.md](docs/Rechenregeln.md). Einrichten: in Excel
+„Automatisieren › Neues Skript“, Inhalt der Datei einfügen, speichern; danach nach jeder Änderung
+ausführen. Farben: Eingaben `#FFFFCC`, Zwischenergebnisse `#F2F2F2`, Ergebnisse `#CCFFCC`.
 
 Die Vorlage ist bewusst eine normale `.xlsx`: Eine Excel-Vorlage (`.xltx`) dieser Grösse
 rechnet Excel beim Laden komplett neu (gemessen: 5 bis 9 Minuten statt 10 Sekunden).

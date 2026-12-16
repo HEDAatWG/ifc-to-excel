@@ -1,10 +1,12 @@
 ﻿# Startet ifc_to_oekobilanz.py: IFC-Datei wählen -> Ökobilanz-Mappe füllen.
 #
 # Ausführen: Rechtsklick auf diese Datei -> "Mit PowerShell ausführen".
-# Im selben Ordner müssen liegen: ifc_to_oekobilanz.py und ifc_to_excel.py.
+# ifc_to_oekobilanz.py und ifc_to_excel.py liegen im selben Ordner oder im Unterordner Scripts.
 # Optional mit Argumenten: .\ifc_to_oekobilanz.ps1 modell.ifc Oekobilanz_template.xlsx
 
+# Das Python-Skript liegt im selben Ordner oder im Unterordner Scripts
 $script = Join-Path $PSScriptRoot "ifc_to_oekobilanz.py"
+if (-not (Test-Path $script)) { $script = Join-Path $PSScriptRoot "Scripts\ifc_to_oekobilanz.py" }
 
 function Stop-WithMessage($message) {
     Write-Host $message -ForegroundColor Red
