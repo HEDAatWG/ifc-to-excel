@@ -48,7 +48,7 @@ python ifc_to_oekobilanz.py modell.ifc Oekobilanz_Vorlage.xlsx # neue Mappe aus 
 python ifc_to_oekobilanz.py modell.ifc mappe.xlsx              # bestehende Mappe aktualisieren
 ```
 
-Steht im Dateinamen der Mappe „Vorlage“, wird sie nie selbst gefüllt. Das Skript legt zuerst
+Steht im Dateinamen der Mappe „Vorlage“ oder „template“, wird sie nie selbst gefüllt. Das Skript legt zuerst
 eine Kopie neben der IFC-Datei an (`modell.ifc` → `modell_Oekobilanz.xlsx`) und füllt diese.
 Eine Vorlage enthält die 14 Rohtabellen ohne Daten, nur mit den Grundspalten (Schlüssel und
 IFC-Attribute) und den Spalten, die ihre Formeln namentlich verwenden. Werden die Rohblätter

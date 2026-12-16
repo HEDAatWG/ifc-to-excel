@@ -18,9 +18,9 @@ Sicherheitsprüfung
   Bezüge sind verloren (z.B. weil Rohblätter gelöscht wurden); ein Import repariert sie nicht.
 
 Vorlage
-  Steht im Dateinamen der Mappe "Vorlage", wird sie nie selbst gefüllt: das Skript legt
-  zuerst eine Kopie neben der IFC-Datei an (modell.ifc -> modell_Oekobilanz.xlsx) und füllt
-  diese. Eine Vorlage enthält die Rohtabellen leer, damit ihre Formeln gültig sind.
+  Steht im Dateinamen der Mappe "Vorlage" oder "template", wird sie nie selbst gefüllt: das
+  Skript legt zuerst eine Kopie neben der IFC-Datei an (modell.ifc -> modell_Oekobilanz.xlsx)
+  und füllt diese. Eine Vorlage enthält die Rohtabellen leer, damit ihre Formeln gültig sind.
 
 Danach ist die Mappe in Excel offen und noch nicht gespeichert: prüfen, dann selbst speichern.
 
@@ -219,7 +219,7 @@ def main():
         return 1
 
     # 3. Eine Vorlage wird nie selbst gefüllt, sondern zuerst neben die IFC-Datei kopiert
-    if "vorlage" in book_path.stem.lower():
+    if "vorlage" in book_path.stem.lower() or "template" in book_path.stem.lower():
         new_path = ifc_path.with_name(ifc_path.stem + "_Oekobilanz" + book_path.suffix)
         if new_path.exists():
             print(f"Abgebrochen: {new_path.name} gibt es schon. Diese Mappe wählen, um sie")
