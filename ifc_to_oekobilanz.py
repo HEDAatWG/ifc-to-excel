@@ -17,15 +17,22 @@ Sicherheitsprüfung
   Stehen in der Mappe Formeln mit #REF!, bricht das Skript ab, ohne etwas zu ändern. Solche
   Bezüge sind verloren (z.B. weil Rohblätter gelöscht wurden); ein Import repariert sie nicht.
 
+Vorlage
+  Steht im Dateinamen der Mappe "Vorlage", wird sie nie selbst gefüllt: das Skript legt
+  zuerst eine Kopie neben der IFC-Datei an (modell.ifc -> modell_Oekobilanz.xlsx) und füllt
+  diese. Eine Vorlage enthält die Rohtabellen leer, damit ihre Formeln gültig sind.
+
 Danach ist die Mappe in Excel offen und noch nicht gespeichert: prüfen, dann selbst speichern.
 
 Aufruf
-  python ifc_to_oekobilanz.py                         -> zwei Dateiauswahl-Dialoge
-  python ifc_to_oekobilanz.py modell.ifc mappe.xlsx
+  python ifc_to_oekobilanz.py                                 -> zwei Dateiauswahl-Dialoge
+  python ifc_to_oekobilanz.py modell.ifc Oekobilanz_Vorlage.xlsx -> neue Mappe aus der Vorlage
+  python ifc_to_oekobilanz.py modell.ifc mappe.xlsx           -> bestehende Mappe aktualisieren
   Während das Skript läuft, Excel nicht bedienen.
 
 Voraussetzung: Excel für Windows; pip install pywin32 (dazu die Pakete von ifc_to_excel.py)
 """
+import shutil
 import sys
 from pathlib import Path
 
@@ -198,7 +205,7 @@ def main():
         print("Abgebrochen: keine IFC-Datei gewählt.")
         return 1
     book_path = args[1] if len(args) > 1 else pick_file(
-        "Excel-Mappe wählen (z.B. Ökobilanz)", ("Excel-Mappen", "*.xlsx *.xlsm"))
+        "Vorlage oder Excel-Mappe wählen (z.B. Ökobilanz)", ("Excel-Mappen", "*.xlsx *.xlsm"))
     if not book_path:
         print("Abgebrochen: keine Excel-Mappe gewählt.")
         return 1
@@ -211,7 +218,18 @@ def main():
         print(f"Abgebrochen: {exc}")
         return 1
 
-    # 3. Mappe in Excel öffnen und auf verlorene Bezüge prüfen
+    # 3. Eine Vorlage wird nie selbst gefüllt, sondern zuerst neben die IFC-Datei kopiert
+    if "vorlage" in book_path.stem.lower():
+        new_path = ifc_path.with_name(ifc_path.stem + "_Oekobilanz" + book_path.suffix)
+        if new_path.exists():
+            print(f"Abgebrochen: {new_path.name} gibt es schon. Diese Mappe wählen, um sie")
+            print("zu aktualisieren, oder sie umbenennen, um neu aus der Vorlage zu beginnen.")
+            return 1
+        shutil.copy(book_path, new_path)
+        print(f"Neue Mappe aus der Vorlage: {new_path}")
+        book_path = new_path
+
+    # 4. Mappe in Excel öffnen und auf verlorene Bezüge prüfen
     print(f"Öffne {book_path.name} in Excel ...")
     excel, book = open_workbook(book_path)
     broken = sheets_with_ref_errors(book)
@@ -222,7 +240,7 @@ def main():
         print("Eine Version der Mappe mit intakten Formeln verwenden.")
         return 1
 
-    # 4. Blätter schreiben
+    # 5. Blätter schreiben
     fill_workbook(excel, book, sheets)
     print(f"Fertig: {book.Name} ist in Excel offen und noch nicht gespeichert.")
     print("Bitte prüfen (z.B. QS_Prüfungen) und dann speichern.")

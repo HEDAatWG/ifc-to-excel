@@ -43,9 +43,19 @@ Formeln, Dropdowns und Formate der Mappe erhalten. Nötig sind Excel für Window
 `pip install pywin32`.
 
 ```
-python ifc_to_oekobilanz.py                         # zwei Dateiauswahl-Dialoge
-python ifc_to_oekobilanz.py modell.ifc mappe.xlsx
+python ifc_to_oekobilanz.py                                    # zwei Dateiauswahl-Dialoge
+python ifc_to_oekobilanz.py modell.ifc Oekobilanz_Vorlage.xlsx # neue Mappe aus der Vorlage
+python ifc_to_oekobilanz.py modell.ifc mappe.xlsx              # bestehende Mappe aktualisieren
 ```
+
+Steht im Dateinamen der Mappe „Vorlage“, wird sie nie selbst gefüllt. Das Skript legt zuerst
+eine Kopie neben der IFC-Datei an (`modell.ifc` → `modell_Oekobilanz.xlsx`) und füllt diese.
+Eine Vorlage enthält die 14 Rohtabellen ohne Daten, nur mit den Grundspalten (Schlüssel und
+IFC-Attribute) und den Spalten, die ihre Formeln namentlich verwenden. Werden die Rohblätter
+dagegen gelöscht, verlieren die Formeln ihre Bezüge (`#REF!`).
+
+Die Vorlage ist bewusst eine normale `.xlsx`: Eine Excel-Vorlage (`.xltx`) dieser Grösse
+rechnet Excel beim Laden komplett neu (gemessen: 5 bis 9 Minuten statt 10 Sekunden).
 
 Pro Blatt gilt (Blatt `Elemente` gehört zur Tabelle `T_Elemente`):
 
