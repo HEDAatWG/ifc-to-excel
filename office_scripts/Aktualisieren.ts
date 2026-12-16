@@ -86,20 +86,25 @@ interface Output {
 // Spalten der Ausgabetabellen. Eingabespalten (gelb, FARBE_EINGABE) enden auf "(Wahl)" oder "Eingabe".
 const ML_COLS = [
   "Material-Nr", "Material", "Herkunft", "Im Modell", "Materialklasse", "Anzahl Bauteile",
-  "KBOB-ID Modell", "KBOB-Bezeichnung Modell", "Dichte Modell (kg/m3)",
-  "THG Modell (kg CO2e/kg)", "PEnr Modell (kWh/kg)", "UBP Modell (UBP/kg)",
-  "KBOB-Kategorie (Wahl)", "KBOB-Material (Wahl)",
-  "Dichte Eingabe (kg/m3)", "THG Eingabe (kg CO2e/kg)", "PEnr Eingabe (kWh/kg)",
-  "UBP Eingabe (UBP/kg)", "C biogen Eingabe (kg C/kg)",
-  "KBOB-ID", "KBOB-Bezeichnung", "Dichte (kg/m3)", "THG (kg CO2e/kg)", "PEnr (kWh/kg)",
-  "UBP (UBP/kg)", "C biogen (kg C/kg)", "Quelle Kennwerte", "Bilanzrelevant", "Bewehrbar",
-  "Holzständer", "Status", "Zeilen in Masterliste", "Volumen in Masterliste (m3)",
+  "KBOB-ID Modell", "KBOB-Bezeichnung Modell", "KBOB-Kategorie (Wahl)", "KBOB-Material (Wahl)",
+  "KBOB-ID", "KBOB-Bezeichnung",
+  "Mengenbezug Modell", "Mengenbezug (Wahl)", "Mengenbezug", "Faktoren je",
+  "Dichte Modell (kg/m3)", "Dichte Eingabe (kg/m3)", "Dichte (kg/m3)",
+  "Flächengewicht Eingabe (kg/m2)", "Flächengewicht (kg/m2)",
+  "THG Modell (kg CO2e/kg)", "THG Eingabe (kg CO2e/kg)", "THG (kg CO2e/kg)",
+  "PEnr Modell (kWh/kg)", "PEnr Eingabe (kWh/kg)", "PEnr (kWh/kg)",
+  "UBP Modell (UBP/kg)", "UBP Eingabe (UBP/kg)", "UBP (UBP/kg)",
+  "C biogen Eingabe (kg C/kg)", "C biogen (kg C/kg)",
+  "Quelle Kennwerte", "Bilanzrelevant", "Bewehrbar", "Holzständer", "Status",
+  "Zeilen in Masterliste", "Volumen in Masterliste (m3)",
 ];
 const KB_COLS = [
   "Schlüssel", "eBKP-H Nr", "eBKP-H Bezeichnung", "Bauteiltyp", "Nr", "Komponente",
-  "Material Modell", "Schichtdicke (m)", "Anzahl Bauteile", "Im Modell",
-  "Material (Wahl)", "Lebensdauer Eingabe (a)",
-  "Lebensdauer Modell (a)", "Lebensdauer Anhang C (a)", "Material", "Volumen Material (m3)",
+  "Anzahl Bauteile", "Im Modell",
+  "Material Modell", "Material (Wahl)", "Material",
+  "Schichtdicke Modell (m)", "Schichtdicke Eingabe (m)", "Schichtdicke (m)",
+  "Lebensdauer Modell (a)", "Lebensdauer Anhang C (a)", "Lebensdauer Eingabe (a)", "Lebensdauer (a)",
+  "Volumen Material (m3)",
 ];
 const BA_COLS = [
   "Element-ID", "Klasse", "Name", "Geschoss", "Haus", "eBKP-H Nr", "eBKP-H Bezeichnung",
@@ -114,17 +119,19 @@ const BA_COLS = [
 const MA_COLS = [
   "Zeile", "Element-ID", "Bauteil-Nr", "Klasse", "Name", "Geschoss", "Haus", "eBKP-H Nr",
   "eBKP-H Bezeichnung", "Bauteiltyp", "Katalog-Schlüssel", "Nr", "Komponente",
-  "Material Modell", "Material", "Material-Nr", "Quelle Material", "Bewehrbar", "Materialdefinition", "Schichtdicke (m)",
-  "Anteilsmethode", "Volumenanteil", "Volumen Bauteil (m3)", "Quelle Volumen",
-  "Fläche Bauteil (m2)", "Volumen Material (m3)", "Dichte (kg/m3)", "Masse (kg)",
-  "THG-Faktor (kg CO2e/kg)", "UBP-Faktor (UBP/kg)", "PEnr-Faktor (kWh/kg)",
+  "Material Modell", "Material", "Material-Nr", "Quelle Material", "Bewehrbar", "Materialdefinition",
+  "Schichtdicke Modell (m)", "Schichtdicke (m)", "Anteilsmethode", "Volumenanteil",
+  "Volumen Bauteil (m3)", "Quelle Volumen", "Fläche Bauteil (m2)", "Schichtfläche (m2)",
+  "Volumen Material (m3)", "Mengenbezug", "Dichte (kg/m3)", "Flächengewicht (kg/m2)", "Masse (kg)",
+  "Faktoren je", "THG-Faktor (kg CO2e/kg)", "UBP-Faktor (UBP/kg)", "PEnr-Faktor (kWh/kg)",
   "C biogen-Faktor (kg C/kg)", "THG (kg CO2e)", "UBP", "PEnr (kWh)", "C biogen (kg C)",
   "Lebensdauer (a)", "Quelle Lebensdauer", "THG pro Jahr (kg CO2e/a)", "Prüfhinweis",
 ];
 const INPUT_COLS = [
-  "KBOB-Kategorie (Wahl)", "KBOB-Material (Wahl)", "Dichte Eingabe (kg/m3)",
-  "THG Eingabe (kg CO2e/kg)", "PEnr Eingabe (kWh/kg)", "UBP Eingabe (UBP/kg)",
-  "C biogen Eingabe (kg C/kg)", "Material (Wahl)", "Lebensdauer Eingabe (a)",
+  "KBOB-Kategorie (Wahl)", "KBOB-Material (Wahl)", "Mengenbezug (Wahl)", "Dichte Eingabe (kg/m3)",
+  "Flächengewicht Eingabe (kg/m2)", "THG Eingabe (kg CO2e/kg)", "PEnr Eingabe (kWh/kg)",
+  "UBP Eingabe (UBP/kg)", "C biogen Eingabe (kg C/kg)", "Material (Wahl)", "Schichtdicke Eingabe (m)",
+  "Lebensdauer Eingabe (a)",
 ];
 
 // Farben (Vorgabe): Eingaben, Zwischenergebnisse, Ergebnisse. Spalten direkt aus dem Modell: ohne Farbe.
@@ -138,9 +145,10 @@ const MODEL_COLS = [
   "Material-Nr", "Material", "Herkunft", "Im Modell", "Materialklasse", "Anzahl Bauteile", "KBOB-ID Modell",
   "KBOB-Bezeichnung Modell", "Dichte Modell (kg/m3)", "THG Modell (kg CO2e/kg)", "PEnr Modell (kWh/kg)",
   "UBP Modell (UBP/kg)", "Schlüssel", "eBKP-H Nr", "eBKP-H Bezeichnung", "Bauteiltyp", "Nr", "Komponente",
-  "Material Modell", "Schichtdicke (m)", "Lebensdauer Modell (a)", "Element-ID", "Klasse", "Name",
+  "Material Modell", "Schichtdicke Modell (m)", "Lebensdauer Modell (a)", "Element-ID", "Klasse", "Name",
   "Geschoss", "Haus", "Bauteil-Nr", "Volumen Revit (m3)", "Volumen Qto (m3)", "Volumen Qto brutto (m3)",
   "Bauteildicke Modell (m)", "Bewehrungsgehalt (kg/m3)", "Zeile", "Katalog-Schlüssel", "Materialdefinition",
+  "Mengenbezug Modell", "Summe Schichtdicke (m)",
 ];
 
 // Sp_-Namen der Spaltenzuordnung, die gelesen werden
@@ -228,8 +236,10 @@ function merge(a: { [col: string]: Cell }, b: { [col: string]: Cell }): { [col: 
 
 interface KbobEntry {
   version: string; id: string; name: string; category: string;
-  dichte: number | null; thg: number | null; pe: number | null; ubp: number | null;
-  c: number | null;
+  dichte: number | null;  // Rohdichte (kg/m3) oder Flächenmasse (kg/m2), siehe einheit
+  einheit: string;        // "kg/m3" oder "kg/m2"
+  bezug: string;          // Bezug der Faktoren: "kg" oder "m2"
+  thg: number | null; pe: number | null; ubp: number | null; c: number | null;
 }
 
 function readKbob(t: Table): KbobEntry[] {
@@ -239,6 +249,8 @@ function readKbob(t: Table): KbobEntry[] {
     dichte: numText(val(t, r, "Rohdichte (kg/m3)")), thg: numText(val(t, r, "THG (kg CO2e/kg)")),
     pe: numText(val(t, r, "PEnr (kWh/kg)")), ubp: numText(val(t, r, "UBP (UBP/kg)")),
     c: numText(val(t, r, "Biogener Kohlenstoff (kg C/kg)")),
+    einheit: str(val(t, r, "Einheit Rohdichte")) || "kg/m3",
+    bezug: str(val(t, r, "Bezug")) || "kg",
   })).filter((e) => e.version !== "");
 }
 
@@ -259,6 +271,10 @@ interface Material {
   defaultKbob: string;               // KBOB-Bezeichnung aus den Annahmen (Bewehrung, Holz)
   // berechnet:
   kbobId: string; kbobName: string;
+  mengenbezugModell: string;   // "Volumen", wenn das Modell eine Rohdichte hat
+  mengenbezug: string;         // "Volumen" (Masse über Rohdichte) oder "Fläche" (über Flächengewicht)
+  faktorJe: string;            // Faktoren je "kg" oder je "m2"
+  flaechengewicht: number | null;
   dichte: number | null; thg: number | null; pe: number | null; ubp: number | null; c: number;
   quelle: string; bilanzrelevant: boolean; bewehrbar: boolean; holzstaender: boolean;
   status: string; zeilen: number; volumen: number;
@@ -274,7 +290,8 @@ function buildMaterials(inp: Input, kbob: KbobEntry[]): Material[] {
   const newMaterial = (name: string, herkunft: string): Material => ({
     name, herkunft, imModell: false, klasse: "", anzahl: "", kbobIdModell: "", kbobNameModell: "",
     modell: { dichte: null, thg: null, pe: null, ubp: null }, inputs: {}, defaultKbob: "",
-    kbobId: "", kbobName: "", dichte: null, thg: null, pe: null, ubp: null, c: 0, quelle: "",
+    kbobId: "", kbobName: "", mengenbezugModell: "", mengenbezug: "Volumen", faktorJe: "kg", flaechengewicht: null,
+    dichte: null, thg: null, pe: null, ubp: null, c: 0, quelle: "",
     bilanzrelevant: true, bewehrbar: false, holzstaender: false, status: "", zeilen: 0, volumen: 0,
   });
   const add = (mat: Material) => { list.push(mat); byName[mat.name.toLowerCase()] = mat; };
@@ -331,28 +348,59 @@ function buildMaterials(inp: Input, kbob: KbobEntry[]): Material[] {
     const wahlName = str(mat.inputs["KBOB-Material (Wahl)"]);
     const wahl = wahlName === "" ? undefined
       : kbob.find((e) => e.version === version && same(e.name, wahlName));
-    const byId = mat.kbobIdModell === "" ? undefined
+    const byIdRaw = mat.kbobIdModell === "" ? undefined
       : kbob.find((e) => e.version === version && idKey(e.id) === idKey(mat.kbobIdModell));
+    const byId = MODELLWERTE_AUS_KBOB_ERGAENZEN ? byIdRaw : undefined;
     const byDefault = mat.defaultKbob === "" ? undefined
       : kbob.find((e) => e.version === version && same(e.name, mat.defaultKbob));
     const quellen: string[] = [];
-    const pick = (field: "dichte" | "thg" | "pe" | "ubp", inputCol: string): number | null => {
+    const label = (e: KbobEntry) => "KBOB " + version + (e === wahl ? " (Wahl)" : e === byId ? " (Modell-ID)" : " (Annahmen)");
+
+    // Mengenbezug: Eingabe > KBOB-Auswahl > Modell (Rohdichte) > KBOB über Modell-ID/Annahmen
+    const modellDichte = mat.modell.dichte !== null && mat.modell.dichte > 0;
+    mat.mengenbezugModell = modellDichte ? "Volumen" : "";
+    const kbobMenge = wahl || (modellDichte ? undefined : byId || byDefault);
+    const bezugWahl = str(mat.inputs["Mengenbezug (Wahl)"]);
+    mat.mengenbezug = bezugWahl === "Volumen" || bezugWahl === "Fläche" ? bezugWahl
+      : kbobMenge && kbobMenge.einheit === "kg/m2" ? "Fläche" : "Volumen";
+
+    // Rohdichte (nur bei Mengenbezug Volumen) bzw. Flächengewicht (bei Fläche)
+    const dichteEingabe = num(mat.inputs["Dichte Eingabe (kg/m3)"]);
+    const fgEingabe = num(mat.inputs["Flächengewicht Eingabe (kg/m2)"]);
+    const dichteAus = (e: KbobEntry | undefined) => e && e.einheit === "kg/m3" && e.dichte !== null && e.dichte > 0;
+    const fgAus = (e: KbobEntry | undefined) => e && e.einheit === "kg/m2" && e.dichte !== null && e.dichte > 0;
+    mat.dichte = null;
+    mat.flaechengewicht = null;
+    if (mat.mengenbezug === "Volumen") {
+      if (dichteEingabe !== null) { mat.dichte = dichteEingabe; quellen.push("Eingabe"); }
+      else if (wahl && dichteAus(wahl)) { mat.dichte = wahl.dichte; quellen.push(label(wahl)); }
+      else if (modellDichte) { mat.dichte = mat.modell.dichte; quellen.push("Modell"); }
+      else if (byId && dichteAus(byId)) { mat.dichte = byId.dichte; quellen.push(label(byId)); }
+      else if (byDefault && dichteAus(byDefault)) { mat.dichte = byDefault.dichte; quellen.push(label(byDefault)); }
+    } else {
+      const e = [wahl, byId, byDefault].find((x) => fgAus(x));
+      if (fgEingabe !== null) { mat.flaechengewicht = fgEingabe; quellen.push("Eingabe"); }
+      else if (e) { mat.flaechengewicht = e.dichte; quellen.push(label(e)); }
+    }
+
+    // Faktoren: Eingabe > KBOB-Auswahl > Modell > KBOB über Modell-ID > Annahmen
+    let faktorQuelle: KbobEntry | undefined;
+    const pick = (field: "thg" | "pe" | "ubp", inputCol: string): number | null => {
       const eingabe = num(mat.inputs[inputCol]);
       if (eingabe !== null) { quellen.push("Eingabe"); return eingabe; }
-      if (wahl && wahl[field] !== null) { quellen.push("KBOB " + version + " (Wahl)"); return wahl[field]; }
-      const modell = mat.modell[field];
-      if (modell !== null && (field !== "dichte" || modell > 0)) { quellen.push("Modell"); return modell; }
-      if (MODELLWERTE_AUS_KBOB_ERGAENZEN && byId && byId[field] !== null) { quellen.push("KBOB " + version + " (Modell-ID)"); return byId[field]; }
-      if (byDefault && byDefault[field] !== null) { quellen.push("KBOB " + version + " (Annahmen)"); return byDefault[field]; }
+      if (wahl && wahl[field] !== null) { quellen.push(label(wahl)); faktorQuelle = wahl; return wahl[field]; }
+      if (mat.modell[field] !== null) { quellen.push("Modell"); return mat.modell[field]; }
+      if (byId && byId[field] !== null) { quellen.push(label(byId)); faktorQuelle = byId; return byId[field]; }
+      if (byDefault && byDefault[field] !== null) { quellen.push(label(byDefault)); faktorQuelle = byDefault; return byDefault[field]; }
       return null;
     };
-    mat.dichte = pick("dichte", "Dichte Eingabe (kg/m3)");
     mat.thg = pick("thg", "THG Eingabe (kg CO2e/kg)");
     mat.pe = pick("pe", "PEnr Eingabe (kWh/kg)");
     mat.ubp = pick("ubp", "UBP Eingabe (UBP/kg)");
-    // C biogen: das Modell hat keinen Wert, daher aus der KBOB-Liste
+    mat.faktorJe = faktorQuelle && faktorQuelle.bezug === "m2" ? "m2" : "kg";
+    // C biogen: das Modell hat keinen Wert, daher aus der KBOB-Liste (immer über die Modell-ID möglich)
     const cEingabe = num(mat.inputs["C biogen Eingabe (kg C/kg)"]);
-    const cKbob = wahl || byId || byDefault;
+    const cKbob = wahl || byIdRaw || byDefault;
     mat.c = cEingabe !== null ? cEingabe : (cKbob && cKbob.c !== null ? cKbob.c : 0);
 
     const used = wahl || (mat.kbobIdModell !== "" ? null : byDefault);
@@ -367,7 +415,8 @@ function buildMaterials(inp: Input, kbob: KbobEntry[]): Material[] {
     const ratio = mat.thg !== null && mat.thg > 0 && mat.ubp !== null ? mat.ubp / mat.thg : null;
     mat.status = !mat.bilanzrelevant ? "Nicht bilanzrelevant"
       : mat.thg === null ? "Kennwerte fehlen"
-      : mat.dichte === null || mat.dichte <= 0 ? "Dichte fehlt"
+      : mat.mengenbezug === "Volumen" && (mat.dichte === null || mat.dichte <= 0) ? "Dichte fehlt"
+      : mat.mengenbezug === "Fläche" && mat.faktorJe === "kg" && mat.flaechengewicht === null ? "Flächengewicht fehlt"
       : mat.thg > 0 && (mat.ubp === 0 || (ratio !== null && (ratio < 100 || ratio > 10000))) ? "Faktor prüfen"
       : "OK";
   }
@@ -535,6 +584,7 @@ function compute(inp: Input): Output {
       oldKat[key] = {
         "Material (Wahl)": val(t, r, "Material (Wahl)"),
         "Lebensdauer Eingabe (a)": val(t, r, "Lebensdauer Eingabe (a)"),
+        "Schichtdicke Eingabe (m)": val(t, r, "Schichtdicke Eingabe (m)"),
         "eBKP-H Nr": val(t, r, "eBKP-H Nr"), "eBKP-H Bezeichnung": val(t, r, "eBKP-H Bezeichnung"),
         "Bauteiltyp": val(t, r, "Bauteiltyp"), "Nr": val(t, r, "Nr"),
         "Komponente": val(t, r, "Komponente"), "Material Modell": val(t, r, "Material Modell"),
@@ -565,8 +615,9 @@ function compute(inp: Input): Output {
         values: {
           "Schlüssel": key, "eBKP-H Nr": el ? el.ebkpNr : "", "eBKP-H Bezeichnung": el ? el.ebkpBez : "",
           "Bauteiltyp": typ, "Nr": p.nr, "Komponente": komponente, "Material Modell": p.matName,
-          "Schichtdicke (m)": p.dicke === null ? "" : p.dicke, "Im Modell": "Ja",
+          "Schichtdicke Modell (m)": p.dicke === null ? "" : p.dicke, "Im Modell": "Ja",
           "Material (Wahl)": inputs["Material (Wahl)"] === undefined ? "" : inputs["Material (Wahl)"],
+          "Schichtdicke Eingabe (m)": inputs["Schichtdicke Eingabe (m)"] === undefined ? "" : inputs["Schichtdicke Eingabe (m)"],
           "Lebensdauer Eingabe (a)": inputs["Lebensdauer Eingabe (a)"] === undefined ? "" : inputs["Lebensdauer Eingabe (a)"],
           "Lebensdauer Anhang C (a)": el && el.lebensdauerC !== null ? el.lebensdauerC : "",
         },
@@ -587,12 +638,27 @@ function compute(inp: Input): Output {
     }
     k.values["Material"] = mat ? mat.name : p.matName;
 
+    // Schichten: Schichtfläche = Bauteilvolumen / Summe der Schichtdicken laut Modell (Öffnungen
+    // sind im Volumen schon abgezogen); Volumen = Schichtfläche x Dicke (Katalog-Eingabe oder Modell).
+    // Ohne Eingabe ist das genau Bauteilvolumen x Dicke / Summe der Dicken.
+    const volBauteil = el ? el.volumen : null;
+    const dickeEingabe = num(k.values["Schichtdicke Eingabe (m)"]);
+    const dicke = p.dicke === null ? null : dickeEingabe !== null ? dickeEingabe : p.dicke;
+    k.values["Schichtdicke (m)"] = dicke === null ? "" : dicke;
+    let schichtFlaeche: number | null = null;
+    if (p.dicke !== null) {
+      schichtFlaeche = volBauteil !== null && g.dicke > 0 ? volBauteil / g.dicke : el && el.flaeche !== null ? el.flaeche : null;
+    } else if (el && el.flaeche !== null && g.count === 1) {
+      schichtFlaeche = el.flaeche;  // Bauteil mit einem Material: Bauteilfläche
+    }
     // Anteil am Bauteilvolumen
     let methode: string;
     let anteil: number;
     if (p.dicke !== null) {
-      methode = "Schichtdicke";
-      anteil = g.dicke > 0 ? p.dicke / g.dicke : 0;
+      methode = (dickeEingabe !== null ? "Schichtdicke (Katalog)" : "Schichtdicke")
+        + (volBauteil === null && schichtFlaeche !== null ? ", Bauteilfläche" : "");
+      anteil = volBauteil !== null && volBauteil > 0 && schichtFlaeche !== null && dicke !== null ? schichtFlaeche * dicke / volBauteil
+        : g.dicke > 0 && dicke !== null ? dicke / g.dicke : 0;
     } else if (same(p.def, "IfcMaterialProfileSet") && g.count > 1) {
       if (g.mitProfil === g.count && g.profil > 0) { methode = "Profilfläche"; anteil = (p.profil || 0) / g.profil; }
       else { methode = "gleichmässig"; anteil = 1 / g.count; }
@@ -600,8 +666,9 @@ function compute(inp: Input): Output {
       methode = "100 %";
       anteil = 1;
     }
-    const volBauteil = el ? el.volumen : null;
-    const volMat = volBauteil === null ? null : volBauteil * anteil;
+    const volMat = p.dicke !== null
+      ? (schichtFlaeche !== null && dicke !== null ? schichtFlaeche * dicke : null)
+      : (volBauteil === null ? null : volBauteil * anteil);
 
     // Lebensdauer: Katalog-Eingabe > Modell > Anhang C
     const ldEingabe = num(k.values["Lebensdauer Eingabe (a)"]);
@@ -616,13 +683,15 @@ function compute(inp: Input): Output {
     const h = mat && mat.holzstaender && el && (s.holzBauteil === "" || contains(el.typ, s.holzBauteil)) ? s.holzAnteil : 0;
 
     // Zeile schreiben
-    const base = (komponente2: string, material: Material | undefined, vol: number | null, masse: number | null, dichte: Cell, hinweis: string): void => {
+    const base = (komponente2: string, material: Material | undefined, vol: number | null, masse: number | null, dichte: Cell, hinweis: string, flaeche: number | null = null): void => {
       const haupt = komponente2 === komponente;  // Hauptzeile (Schicht, Profil, Material)
       const f = (x: number | null | undefined): number => (x === null || x === undefined ? 0 : x);
-      const thg = masse === null || !material ? "" : masse * f(material.thg);
-      const ubp = masse === null || !material ? "" : masse * f(material.ubp);
-      const pe = masse === null || !material ? "" : masse * f(material.pe);
-      const c = masse === null || !material ? "" : masse * material.c;
+      // Faktoren je kg: x Masse; Faktoren je m2 (KBOB-Bezug m2): x Schichtfläche
+      const menge = material && material.faktorJe === "m2" ? flaeche : masse;
+      const thg = menge === null || !material ? "" : menge * f(material.thg);
+      const ubp = menge === null || !material ? "" : menge * f(material.ubp);
+      const pe = menge === null || !material ? "" : menge * f(material.pe);
+      const c = menge === null || !material ? "" : menge * material.c;
       if (typeof thg === "number") thgSum += thg;
       if (typeof ubp === "number") ubpSum += ubp;
       if (typeof pe === "number") peSum += pe;
@@ -643,7 +712,12 @@ function compute(inp: Input): Output {
         "Material-Nr": material ? matNr[material.name.toLowerCase()] : "",
         "Quelle Material": haupt ? quelleMat : "Annahmen",
         "Bewehrbar": haupt && material && material.bewehrbar ? "Ja" : "Nein",
-        "Materialdefinition": p.def, "Schichtdicke (m)": haupt && p.dicke !== null ? p.dicke : "",
+        "Materialdefinition": p.def, "Schichtdicke Modell (m)": haupt && p.dicke !== null ? p.dicke : "",
+        "Schichtdicke (m)": haupt && dicke !== null ? dicke : "",
+        "Schichtfläche (m2)": haupt && schichtFlaeche !== null ? schichtFlaeche : "",
+        "Mengenbezug": material ? material.mengenbezug : "",
+        "Flächengewicht (kg/m2)": material && material.mengenbezug === "Fläche" && material.flaechengewicht !== null ? material.flaechengewicht : "",
+        "Faktoren je": material ? material.faktorJe : "",
         "Anteilsmethode": haupt ? methode : "", "Volumenanteil": haupt ? anteil : "",
         "Volumen Bauteil (m3)": volBauteil === null ? "" : volBauteil,
         "Quelle Volumen": el ? el.quelleVolumen : "fehlt",
@@ -662,13 +736,19 @@ function compute(inp: Input): Output {
     };
 
     // Hauptzeile: Material der Schicht bzw. des Profils
-    const dichte = mat && mat.bilanzrelevant && mat.dichte !== null && mat.dichte > 0 ? mat.dichte : null;
+    const flaechenMaterial = !!mat && mat.mengenbezug === "Fläche";
+    const dichte = mat && mat.bilanzrelevant && !flaechenMaterial && mat.dichte !== null && mat.dichte > 0 ? mat.dichte : null;
+    const fg = mat && mat.bilanzrelevant && flaechenMaterial && mat.flaechengewicht !== null ? mat.flaechengewicht : null;
     const volHaupt = volMat === null ? null : volMat * (1 - h);
-    const masse = volHaupt === null || dichte === null ? null : volHaupt * dichte;
+    // Masse: Volumen x Rohdichte, bei Flächenmaterial Schichtfläche x Flächengewicht (Dicke ohne Belang)
+    const masse = flaechenMaterial
+      ? (schichtFlaeche === null || fg === null ? null : schichtFlaeche * fg)
+      : (volHaupt === null || dichte === null ? null : volHaupt * dichte);
     if (!mat) hints.push("Material nicht in Materialliste");
     else if (mat.status === "OK" || mat.status === "Nicht bilanzrelevant" || mat.status === "Faktor prüfen") {
-      if (volMat === null) hints.push("Kein Volumen");
-      else if (p.dicke === 0 && mat.status !== "Nicht bilanzrelevant") hints.push("Schichtdicke 0");
+      if (flaechenMaterial && schichtFlaeche === null) hints.push("Keine Fläche");
+      else if (!flaechenMaterial && volMat === null) hints.push("Kein Volumen");
+      else if (!flaechenMaterial && dicke === 0 && mat.status !== "Nicht bilanzrelevant") hints.push("Schichtdicke 0");
       else if (methode === "gleichmässig") hints.push("Anteil geschätzt (gleichmässig)");
     } else hints.push(mat.status);
     if (methode === "100 %" && g.count > 1) hints.push("Mehrere Materialien zu je 100 %");
@@ -679,7 +759,7 @@ function compute(inp: Input): Output {
     es.anteil += anteil;
     if (mat && mat.bewehrbar) es.bewehrbar++;
     if (hints.length) es.hinweise++;
-    base(komponente, mat, volHaupt, masse, dichte === null ? "" : dichte, hints.length ? hints.join("; ") : "OK");
+    base(komponente, mat, volHaupt, masse, dichte === null ? "" : dichte, hints.length ? hints.join("; ") : "OK", schichtFlaeche);
     if (mat) mat.zeilen++;
 
     // Bewehrung: Bewehrungsgehalt x Volumen der bewehrbaren Schicht
@@ -712,12 +792,17 @@ function compute(inp: Input): Output {
     k.values["Anzahl Bauteile"] = Object.keys(k.elemente).length;
     k.values["Volumen Material (m3)"] = k.volumen;
     k.values["Lebensdauer Modell (a)"] = lds.length === 1 ? k.lebensdauer[0] : lds.length > 1 ? "uneinheitlich" : "";
+    // verwendete Lebensdauer (wie in der Masterliste): Eingabe > Modell > Anhang C
+    const ldE = num(k.values["Lebensdauer Eingabe (a)"]);
+    const ldM = k.values["Lebensdauer Modell (a)"];
+    k.values["Lebensdauer (a)"] = ldE !== null ? ldE : ldM === "uneinheitlich" ? "je Bauteil" : str(ldM) !== "" ? ldM
+      : same(s.lebensdauerQuelle, "Anhang C (eBKP-H)") ? k.values["Lebensdauer Anhang C (a)"] : "";
     katRows.push(toRow(KB_COLS, k.values));
   }
   for (const key of Object.keys(oldKat)) {
     if (kat[key]) continue;
     const o = oldKat[key];
-    if (str(o["Material (Wahl)"]) === "" && str(o["Lebensdauer Eingabe (a)"]) === "") continue;
+    if (str(o["Material (Wahl)"]) === "" && str(o["Lebensdauer Eingabe (a)"]) === "" && str(o["Schichtdicke Eingabe (m)"]) === "") continue;
     katRows.push(toRow(KB_COLS, merge(o, { "Schlüssel": key, "Im Modell": "Nein" })));
   }
 
@@ -771,6 +856,8 @@ function compute(inp: Input): Output {
     "PEnr Modell (kWh/kg)": mat.modell.pe === null ? "" : mat.modell.pe,
     "UBP Modell (UBP/kg)": mat.modell.ubp === null ? "" : mat.modell.ubp,
     "KBOB-ID": mat.kbobId, "KBOB-Bezeichnung": mat.kbobName,
+    "Mengenbezug Modell": mat.mengenbezugModell, "Mengenbezug": mat.mengenbezug, "Faktoren je": mat.faktorJe,
+    "Flächengewicht (kg/m2)": mat.flaechengewicht === null ? "" : mat.flaechengewicht,
     "Dichte (kg/m3)": mat.dichte === null ? "" : mat.dichte,
     "THG (kg CO2e/kg)": mat.thg === null ? "" : mat.thg,
     "PEnr (kWh/kg)": mat.pe === null ? "" : mat.pe,
@@ -971,6 +1058,7 @@ function writeDropdowns(workbook: ExcelScript.Workbook, out: Output) {
   const first = kat.getCell(0, 0).getAddress().split("!")[1].replace(/\$/g, "");
   list(ml.getColumnByName("KBOB-Material (Wahl)").getRangeBetweenHeaderAndTotal(),
     `=OFFSET(Listen!$D$1,MATCH(${first},LCA_Liste_KatSpalte,0),0,MAX(1,COUNTIF(LCA_Liste_KatSpalte,${first})),1)`);
+  list(ml.getColumnByName("Mengenbezug (Wahl)").getRangeBetweenHeaderAndTotal(), "Volumen,Fläche");
   list(workbook.getTable("T_Bauteilkatalog").getColumnByName("Material (Wahl)").getRangeBetweenHeaderAndTotal(),
     "=LCA_Materialnamen");
 }

@@ -108,3 +108,29 @@ Beschlossener Aufbau:
   (nur Materialien aus der Materialliste).
 - Kennwerte eines Materials können in der Materialliste über KBOB-Kategorie und KBOB-Material
   (zwei Dropdowns) übersteuert werden.
+
+## 6 Folien, Flächenmaterialien und Schichtdicke
+
+**KBOB „Rohdichte/Flächenmasse“.** Die KBOB-Liste führt in einer Spalte die Rohdichte (kg/m³)
+oder die Flächenmasse (kg/m²); die Spalte „Bezug“ nennt die Einheit der Faktoren (kg, m², m, m³).
+Die Mappe übernimmt beides in `T_KBOB_Material` (Spalten „Einheit Rohdichte“, „Bezug“; Quelle:
+Original-Listen v5.0–V9.0, für V4.0 die Angaben aus v5.0). Bei Bezug „kg“ ist die Flächenmasse nicht
+gekennzeichnet; als kg/m² markiert sind deshalb von Hand: Elastomerbitumen-Dichtungsbahnen
+09.003.12–.19 (4.0–5.76) und Holzwolle-Vliese 09.010.01/.02 (0.28/0.54). Die Mappe enthält nur
+Einträge mit Bezug „kg“; Einträge mit Bezug m² (Beläge, Beschichtungen) rechnet das Script mit
+Faktoren je m², falls sie ergänzt werden.
+
+**Mengenbezug eines Materials** (Materialliste): Eingabe „Mengenbezug (Wahl)“ > Einheit des gewählten
+KBOB-Eintrags > „Volumen“, wenn das Modell eine Rohdichte hat > Einheit des KBOB-Eintrags über die
+Modell-ID bzw. die Annahmen > „Volumen“.
+
+**Schichtfläche** = Bauteilvolumen ÷ Summe der Schichtdicken laut Modell. Öffnungen sind im Volumen
+abgezogen (geprüft: Wände mit Öffnungen −0.5 % zur Qto-Nettofläche, −26 % zur Bruttofläche). Fehlt das
+Volumen, gilt die Bauteilfläche. Bauteile mit nur einem Material: Bauteilfläche.
+
+**Schicht** (Volumen-Material): Volumen = Schichtfläche × Dicke; Dicke = Eingabe im Bauteilkatalog,
+sonst Modell. Ohne Eingabe ist das genau Bauteilvolumen × Dicke ÷ Summe der Dicken. Eine Eingabe
+ändert nur das Volumen dieser Schicht (QS 15 zeigt die Differenz zum Bauteilvolumen).
+
+**Flächen-Material**: Masse = Schichtfläche × Flächengewicht; die Dicke hat keinen Einfluss.
+Faktoren je m²: Wirkung = Schichtfläche × Faktor.
